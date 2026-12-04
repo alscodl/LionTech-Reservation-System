@@ -5,9 +5,9 @@
 ---
 
 ## 1. 프로젝트 정보
-- **개발자**: (이름 입력)
+- **개발자**: 이채민
 - **개발 기간**: 2026.12.04 (금) ~ 2026.12.11 (금)
-- **GitHub Repository**: `LIKELION-CLD09/Proj-Part2-(영문이름)`
+- **GitHub Repository**: `LIKELION-CLD09/Proj-Part2-LeeChaeMin`
 - **작동 시연 영상**: `(시연 영상 링크 또는 리포 내 경로 입력 · 2~5분)`
 
 ---
@@ -26,8 +26,8 @@
 
 ```bash
 # 1. 저장소 클론 및 이동
-git clone https://github.com/LIKELION-CLD09/Proj-Part2-(영문이름).git
-cd Proj-Part2-(영문이름)
+git clone https://github.com/LIKELION-CLD09/Proj-Part2-LeeChaeMin.git
+cd Proj-Part2-LeeChaeMin
 
 # 2. (필요 시) 환경변수 설정
 # cp .env.example .env
