@@ -3,7 +3,7 @@ name: 기능 / 작업 이슈 (Part 2)
 about: 세부 기능 구현, 버그 수정, 문서화, 인프라 작업을 기록합니다.
 title: "[feat] 작업 제목을 입력하세요"
 labels: feat
-assignees: ""
+assignees: "@alscodl"
 ---
 
 ## 🎯 작업 목표
