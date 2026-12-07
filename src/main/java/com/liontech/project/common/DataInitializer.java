@@ -26,7 +26,7 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     @Transactional      // 안의 작업 하나로 묶기, 3개 중 하나라도 실패하면 다 취소
-    public void run(String ... args) {
+    public void run(String... args) {
         if (memberRepository.count() > 0) {
             log.info("시드 데이터가 이미 있습니다.");
             return;
