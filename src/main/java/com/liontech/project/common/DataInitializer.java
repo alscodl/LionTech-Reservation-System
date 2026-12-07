@@ -35,10 +35,10 @@ public class DataInitializer implements CommandLineRunner {
         memberRepository.save(Member.admin("admin@company.com",
                 passwordEncoder.encode(adminPassword), "총무 관리자"));
 
-        memberRepository.save(Member.admin("user1@company.com",
+        memberRepository.save(Member.user("user1@company.com",
                 passwordEncoder.encode(userPassword), "직원1"));
 
-        memberRepository.save(Member.admin("user2@company.com",
+        memberRepository.save(Member.user("user2@company.com",
                 passwordEncoder.encode(userPassword), "직원2"));
     }
 
