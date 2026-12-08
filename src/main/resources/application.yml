@@ -19,3 +19,11 @@ spring:
 seed:
   admin-password: ${SEED_ADMIN_PASSWORD:admin1234}
   user-password: ${SEED_USER_PASSWORD:user1234}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-ms: 3600000   # 1시간 = 60 * 60 * 1000 ms
