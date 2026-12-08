@@ -7,6 +7,6 @@ import java.util.List;
 
 public interface ResourceRepository extends JpaRepository<Resource, Long> {
     List<Resource> findByActiveTrue();
-    boolean existsBySerialNumber(String serialNumber);
+    boolean existsBySerialNumber(String serialNumber, Long id);
 
 }
