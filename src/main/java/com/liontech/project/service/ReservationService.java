@@ -91,4 +91,106 @@ public class ReservationService {
                     "1회 최대 4시간까지 예약할 수 있습니다.");
         }
     }
+
+    // ===== 직원: 조회·취소 =====
+
+    // 내 예약 목록 (로그인한 회원의 예약만)
+    public List<ReservationResponse> getMyReservations(Long memberId) {
+        return reservationRepository.findByMemberIdOrderByStartAtDesc(memberId).stream()
+                .map(ReservationResponse::from)
+                .toList();
+    }
+
+    /*
+     * 예약 상세 → 없으면 404, 남의 예약이면 403 (관리자는 전체 조회 가능)
+     * isAdmin은 Controller가 토큰의 권한을 보고 넘겨준다.
+     * 순서: 먼저 존재(404) → 그다음 소유권(403). api.md의 검사 순서와 같다.
+     */
+    public ReservationResponse getReservation(Long memberId, boolean isAdmin, Long reservationId) {
+        Reservation reservation = findReservation(reservationId);
+        if (!isAdmin && !reservation.isOwnedBy(memberId)) {
+            throw new BusinessException(ErrorCode.FORBIDDEN);
+        }
+        return ReservationResponse.from(reservation);
+    }
+
+    /*
+     * 본인 예약 취소 → 남의 예약이면 403, 시작 이후거나 이미 끝난 예약이면 409
+     * 관리자도 남의 예약은 취소 불가 (남의 예약을 끝낼 땐 사유가 남는 반려를 쓴다)
+     * 상태 검사(409)는 Entity의 cancel()이 한다 → Service는 소유권만 본다.
+     */
+    @Transactional
+    public ReservationResponse cancel(Long memberId, Long reservationId) {
+        Reservation reservation = findReservation(reservationId);
+        if (!reservation.isOwnedBy(memberId)) {
+            throw new BusinessException(ErrorCode.FORBIDDEN);
+        }
+        reservation.cancel(LocalDateTime.now());
+        return ReservationResponse.from(reservation);   // save() 없이 변경 감지로 반영
+    }
+
+    // ===== 관리자: 조회·상태 처리 =====
+    // 권한(ADMIN) 검사는 SecurityConfig의 /api/admin/** 규칙이 이미 했으므로 여기선 안 한다.
+
+    // 전체 예약 현황
+    public List<ReservationResponse> getAllReservations() {
+        return reservationRepository.findAllByOrderByStartAtDesc().stream()
+                .map(ReservationResponse::from)
+                .toList();
+    }
+
+    // 승인: 승인 대기 → 예약 확정 (다른 상태면 Entity가 409)
+    @Transactional
+    public ReservationResponse approve(Long reservationId) {
+        Reservation reservation = findReservation(reservationId);
+        reservation.approve();
+        return ReservationResponse.from(reservation);
+    }
+
+    // 반려: 승인 대기 → 예약 반려 (사유는 DTO의 @NotBlank가 이미 검사)
+    @Transactional
+    public ReservationResponse reject(Long reservationId, String reason) {
+        Reservation reservation = findReservation(reservationId);
+        reservation.reject(reason);
+        return ReservationResponse.from(reservation);
+    }
+
+    // 반납 확인: 예약 확정 → 이용/반납 완료
+    @Transactional
+    public ReservationResponse complete(Long reservationId) {
+        Reservation reservation = findReservation(reservationId);
+        reservation.complete();
+        return ReservationResponse.from(reservation);
+    }
+
+    // 노쇼: 예약 확정 → 노쇼
+    @Transactional
+    public ReservationResponse markNoShow(Long reservationId) {
+        Reservation reservation = findReservation(reservationId);
+        reservation.markNoShow();
+        return ReservationResponse.from(reservation);
+    }
+
+    // ===== 시스템: 자원 상태 변경 시 자동 반려 (requirements 5-6) =====
+
+    /*
+     * 특정 자원의 "아직 시작 안 한" 유효 예약을 모두 반려하고, 반려한 건수를 돌려준다.
+     * ResourceService가 상태 변경·비활성화할 때 부른다.
+     * 호출한 쪽의 트랜잭션 안에서 실행되므로, 자원 변경과 자동 반려가 한 묶음으로 처리된다.
+     */
+    @Transactional
+    public int rejectFutureReservations(Long resourceId, String reason) {
+        List<Reservation> targets = reservationRepository
+                .findByResourceIdAndStatusInAndStartAtAfter(resourceId, ACTIVE_STATUSES, LocalDateTime.now());
+        targets.forEach(r -> r.rejectBySystem(reason));
+        return targets.size();
+    }
+
+    // ===== 내부 도우미 =====
+
+    // 예약 찾기 → 없으면 404 (여러 메서드에서 공통으로 사용)
+    private Reservation findReservation(Long reservationId) {
+        return reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.RESERVATION_NOT_FOUND));
+    }
 }
