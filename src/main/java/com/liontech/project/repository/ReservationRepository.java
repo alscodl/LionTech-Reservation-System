@@ -41,9 +41,4 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                                 @Param("dayStart") LocalDateTime dayStart,
                                 @Param("nextDayStart") LocalDateTime nextDayStart);
 
-
-    // 예약 신청 중 이 자원을 잠금 (동시 신청 시 하나씩 처리)
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select r from Resource r where r.id = :id")
-    Optional<Resource> findNyIdForUpdate(@Param("id") Long id);
 }
