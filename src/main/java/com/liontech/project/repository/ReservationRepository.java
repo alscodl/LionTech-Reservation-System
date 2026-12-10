@@ -2,15 +2,20 @@ package com.liontech.project.repository;
 
 import com.liontech.project.domain.Reservation;
 import com.liontech.project.domain.ReservationStatus;
+import com.liontech.project.domain.Resource;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.Optional;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
+    // 같은 자원에 시간이 겹치는 유효 예약이 있는지
     @Query("""
             select count(r) > 0 from Reservation r
             where r.resource.id = :resourceId
@@ -36,4 +41,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                                 @Param("dayStart") LocalDateTime dayStart,
                                 @Param("nextDayStart") LocalDateTime nextDayStart);
 
+
+    // 예약 신청 중 이 자원을 잠금 (동시 신청 시 하나씩 처리)
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from Resource r where r.id = :id")
+    Optional<Resource> findNyIdForUpdate(@Param("id") Long id);
 }
