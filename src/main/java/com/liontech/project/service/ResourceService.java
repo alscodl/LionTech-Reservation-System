@@ -3,6 +3,7 @@ package com.liontech.project.service;
 import com.liontech.project.common.exception.BusinessException;
 import com.liontech.project.common.exception.ErrorCode;
 import com.liontech.project.domain.Resource;
+import com.liontech.project.domain.ResourceStatus;
 import com.liontech.project.domain.ResourceType;
 import com.liontech.project.dto.ResourceRequest;
 import com.liontech.project.dto.ResourceResponse;
@@ -21,6 +22,8 @@ import java.util.List;
 public class ResourceService {
 
     private final ResourceRepository resourceRepository;
+    // 자원 상태 변경·비활성화 시 미래 예약 자동 반려에 사용 (requirements 5-6)
+    private final ReservationService reservationService;
 
     // ===== 조회 (직원·관리자) =====
 
@@ -85,21 +88,25 @@ public class ResourceService {
         return ResourceResponse.from(resource);   // save() 없이도 반영됨 (변경 감지)
     }
 
-    // 상태 변경
+    // 상태 변경. 점검 중·사용 불가로 바꾸면 아직 시작 안 한 예약을 자동 반려
     @Transactional
     public ResourceResponse changeStatus(Long id, ResourceStatusRequest req) {
-        Resource resource = findActiveResource(id); // 찾음
-        resource.changeStatus(req.status());        // 바꿈
-        // TODO(예약 이슈): 점검 중·사용 불가로 바꾸면 미래 예약 자동 반려 (requirements 5-6)
-        return ResourceResponse.from(resource);     // 돌려줌 (변경 감지로 저장)
+        Resource resource = findActiveResource(id);
+        resource.changeStatus(req.status());
+
+        if (req.status() != ResourceStatus.AVAILABLE) {
+            String reason = "자원 상태 변경(" + req.status() + ")으로 인한 자동 반려";
+            reservationService.rejectFutureReservations(resource.getId(), reason);
+        }
+        return ResourceResponse.from(resource);
     }
 
-    // 비활성화 (소프트 삭제) → 204
+    // 비활성화(소프트 삭제) + 아직 시작 안 한 예약 자동 반려
     @Transactional
     public void deactivate(Long id) {
         Resource resource = findActiveResource(id);
         resource.deactivate();
-        // TODO(예약 이슈): 미래 예약 자동 반려 (requirements 5-6)
+        reservationService.rejectFutureReservations(resource.getId(), "자원 비활성화로 인한 자동 반려");
     }
 
     // ===== 내부 도우미 =====
@@ -125,4 +132,5 @@ public class ResourceService {
             }
         }
     }
+
 }
