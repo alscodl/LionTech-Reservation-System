@@ -1,5 +1,6 @@
 package com.liontech.project.service;
 
+import com.liontech.project.common.PageResponse;
 import com.liontech.project.common.exception.BusinessException;
 import com.liontech.project.common.exception.ErrorCode;
 import com.liontech.project.domain.Member;
@@ -8,10 +9,13 @@ import com.liontech.project.domain.ReservationStatus;
 import com.liontech.project.domain.Resource;
 import com.liontech.project.dto.ReservationRequest;
 import com.liontech.project.dto.ReservationResponse;
+import com.liontech.project.dto.ReservationSearchCondition;
 import com.liontech.project.repository.MemberRepository;
 import com.liontech.project.repository.ReservationRepository;
 import com.liontech.project.repository.ResourceRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -94,11 +98,23 @@ public class ReservationService {
 
     // ===== 직원: 조회·취소 =====
 
-    // 내 예약 목록 (로그인한 회원의 예약만)
-    public List<ReservationResponse> getMyReservations(Long memberId) {
-        return reservationRepository.findByMemberIdOrderByStartAtDesc(memberId).stream()
-                .map(ReservationResponse::from)
-                .toList();
+    // 내 예약 검색 (memberId를 고정해서 넘기므로 남의 예약은 절대 안 나옴)
+    public PageResponse<ReservationResponse> searchMyReservations(Long memberId,
+                                                                  ReservationSearchCondition cond,
+                                                                  Pageable pageable) {
+        return search(memberId, cond, pageable);
+    }
+
+    // 공통 검색. 기간이 거꾸로면(from >= to) 400
+    private PageResponse<ReservationResponse> search(Long memberId,
+                                                     ReservationSearchCondition cond,
+                                                     Pageable pageable) {
+        if (cond.getFrom() != null && cond.getTo() != null && !cond.getFrom().isBefore(cond.getTo())) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, "조회 기간의 시작은 끝보다 앞이어야 합니다.");
+        }
+        Page<Reservation> page = reservationRepository.search(
+                memberId, cond.getStatus(), cond.getResourceId(), cond.getFrom(), cond.getTo(), pageable);
+        return PageResponse.of(page, ReservationResponse::from);
     }
 
     /*
@@ -132,11 +148,10 @@ public class ReservationService {
     // ===== 관리자: 조회·상태 처리 =====
     // 권한(ADMIN) 검사는 SecurityConfig의 /api/admin/** 규칙이 이미 했으므로 여기선 안 한다.
 
-    // 전체 예약 현황
-    public List<ReservationResponse> getAllReservations() {
-        return reservationRepository.findAllByOrderByStartAtDesc().stream()
-                .map(ReservationResponse::from)
-                .toList();
+    // 전체 예약 검색 (관리자, memberId 조건 없음)
+    public PageResponse<ReservationResponse> searchAllReservations(ReservationSearchCondition cond,
+                                                                   Pageable pageable) {
+        return search(null, cond, pageable);
     }
 
     // 승인: 승인 대기 → 예약 확정 (다른 상태면 Entity가 409)

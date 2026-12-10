@@ -1,17 +1,21 @@
 package com.liontech.project.controller;
 
+import com.liontech.project.common.PageResponse;
 import com.liontech.project.dto.ReservationRequest;
 import com.liontech.project.dto.ReservationResponse;
+import com.liontech.project.dto.ReservationSearchCondition;
 import com.liontech.project.service.ReservationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 // 직원·관리자 공용 예약 API. /api/admin이 아니라서 로그인만 하면 호출 가능 (토큰 없으면 401)
 @RestController
@@ -34,10 +38,18 @@ public class ReservationController {
                 .body(reservationService.create(memberId, req));
     }
 
-    // 내 예약 목록 → 200 (주소에 ID를 받지 않고 토큰 기준이라 남의 목록을 볼 방법이 없음)
+    /*
+     * 내 예약 목록 + 검색 + 페이징 (GET /api/reservations/me?status=APPROVED&page=0)
+     * 회원 ID는 토큰에서만 가져오므로 남의 목록을 볼 방법이 없다
+     * 기본 정렬: 예약 시작 일시 최신순
+     */
     @GetMapping("/me")
-    public ResponseEntity<List<ReservationResponse>> getMyReservations(@AuthenticationPrincipal Long memberId) {
-        return ResponseEntity.ok(reservationService.getMyReservations(memberId));
+    public ResponseEntity<PageResponse<ReservationResponse>> getMyReservations(
+            @AuthenticationPrincipal Long memberId,
+            @ParameterObject ReservationSearchCondition cond,
+            @ParameterObject @PageableDefault(size = 10, sort = "startAt",
+                    direction = Sort.Direction.DESC) Pageable pageable) {
+        return ResponseEntity.ok(reservationService.searchMyReservations(memberId, cond, pageable));
     }
 
     /*

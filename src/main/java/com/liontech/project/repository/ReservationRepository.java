@@ -2,18 +2,16 @@ package com.liontech.project.repository;
 
 import com.liontech.project.domain.Reservation;
 import com.liontech.project.domain.ReservationStatus;
-import com.liontech.project.domain.Resource;
-import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
@@ -62,4 +60,26 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     List<Reservation> findByResourceIdAndStatusInAndStartAtAfter(
             Long resourceId, Collection<ReservationStatus> statuses, LocalDateTime now);
+
+    /*
+     * 예약 조건 검색 + 페이징
+     * memberId가 null이면 전체(관리자), 값이 있으면 그 회원의 예약만(직원 내 예약)
+     * → 쿼리 하나로 직원용·관리자용을 같이 쓴다
+     * @EntityGraph: 회원·자원을 한 번에 가져와 N+1 방지
+     */
+    @EntityGraph(attributePaths = {"member", "resource"})
+    @Query("""
+            select r from Reservation r
+            where (:memberId is null or r.member.id = :memberId)
+              and (:status is null or r.status = :status)
+              and (:resourceId is null or r.resource.id = :resourceId)
+              and (:from is null or r.startAt >= :from)
+              and (:to is null or r.startAt < :to)
+            """)
+    Page<Reservation> search(@Param("memberId") Long memberId,
+                             @Param("status") ReservationStatus status,
+                             @Param("resourceId") Long resourceId,
+                             @Param("from") LocalDateTime from,
+                             @Param("to") LocalDateTime to,
+                             Pageable pageable);
 }
