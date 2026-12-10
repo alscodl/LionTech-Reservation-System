@@ -56,6 +56,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     List<Reservation> findAllByOrderByStartAtDesc();    // 조건 없이 전부, 정렬만
 
     /*
+     * 자원을 점검 중으로 바꾸면 미래 예약을 자동 반려한다. 여기서는 반려할 예약이 어떤 것들인지 조회
      * 자동 반려 대상: 특정 자원의 "아직 시작 안 한" 유효 예약 (requirements 5-6)
      * StartAtAfter → start_at > :now  (이미 이용 중인 예약은 제외)
      */
