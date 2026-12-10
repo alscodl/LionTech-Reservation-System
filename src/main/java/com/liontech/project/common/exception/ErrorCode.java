@@ -20,11 +20,16 @@ public enum ErrorCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "권한이 없습니다."),
 
     // 404
+    API_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 API입니다."),
     MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다."),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "자원을 찾을 수 없습니다."),
     RESERVATION_NOT_FOUND(HttpStatus.NOT_FOUND, "예약을 찾을 수 없습니다."),
 
+    // 405
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 HTTP 메서드입니다."),
+
     // 409
+    DATA_CONFLICT(HttpStatus.CONFLICT, "데이터가 이미 존재하거나 다른 데이터와 충돌합니다."),
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
     DUPLICATE_SERIAL_NUMBER(HttpStatus.CONFLICT, "이미 등록된 관리 번호입니다."),
     RESOURCE_NOT_AVAILABLE(HttpStatus.CONFLICT, "현재 예약할 수 없는 자원입니다."),
