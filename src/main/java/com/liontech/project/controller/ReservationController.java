@@ -7,8 +7,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 // 직원·관리자 공용 예약 API. /api/admin이 아니라서 로그인만 하면 호출 가능 (토큰 없으면 401)
 @RestController
@@ -29,5 +32,36 @@ public class ReservationController {
                                                       @Valid @RequestBody ReservationRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(reservationService.create(memberId, req));
+    }
+
+    // 내 예약 목록 → 200 (주소에 ID를 받지 않고 토큰 기준이라 남의 목록을 볼 방법이 없음)
+    @GetMapping("/me")
+    public ResponseEntity<List<ReservationResponse>> getMyReservations(@AuthenticationPrincipal Long memberId) {
+        return ResponseEntity.ok(reservationService.getMyReservations(memberId));
+    }
+
+    /*
+     * 예약 상세 → 200 / 남의 예약이면 403 (관리자는 통과)
+     * Authentication: Spring이 넣어 주는 "현재 로그인 정보" 전체. 여기서 권한(ROLE_ADMIN)을 확인한다.
+     * "/me"가 "/{id}"보다 위에 있어도 Spring은 정확히 일치하는 "/me"를 먼저 고른다.
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<ReservationResponse> getReservation(@AuthenticationPrincipal Long memberId,
+                                                              Authentication authentication,
+                                                              @PathVariable Long id) {
+        return ResponseEntity.ok(reservationService.getReservation(memberId, isAdmin(authentication), id));
+    }
+
+    // 본인 예약 취소 → 200 / 남의 예약 403 / 시작 이후·이미 끝난 예약 409
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<ReservationResponse> cancel(@AuthenticationPrincipal Long memberId,
+                                                      @PathVariable Long id) {
+        return ResponseEntity.ok(reservationService.cancel(memberId, id));
+    }
+
+    // 명찰의 권한 목록에 ROLE_ADMIN이 있는지 (JWT 필터에서 "ROLE_" + role로 넣어 둠)
+    private boolean isAdmin(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 }
