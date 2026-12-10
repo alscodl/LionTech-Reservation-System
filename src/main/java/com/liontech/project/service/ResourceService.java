@@ -1,5 +1,6 @@
 package com.liontech.project.service;
 
+import com.liontech.project.common.PageResponse;
 import com.liontech.project.common.exception.BusinessException;
 import com.liontech.project.common.exception.ErrorCode;
 import com.liontech.project.domain.Resource;
@@ -7,14 +8,15 @@ import com.liontech.project.domain.ResourceStatus;
 import com.liontech.project.domain.ResourceType;
 import com.liontech.project.dto.ResourceRequest;
 import com.liontech.project.dto.ResourceResponse;
+import com.liontech.project.dto.ResourceSearchCondition;
 import com.liontech.project.dto.ResourceStatusRequest;
 import com.liontech.project.repository.ResourceRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -27,12 +29,12 @@ public class ResourceService {
 
     // ===== 조회 (직원·관리자) =====
 
-    // 활성 자원 목록 (점검 중·사용 불가도 포함 → 상태로 안내)
-    // 활성 자원을 전부 가져와서 DTO로 바꿔서 돌려줌
-    public List<ResourceResponse> getResources() {
-        return resourceRepository.findByActiveTrue().stream()
-                .map(ResourceResponse::from)
-                .toList();
+    // 자원 검색 (활성 자원만, 조건·페이징). 빈 키워드("")는 조건 없음으로 처리
+    public PageResponse<ResourceResponse> searchResources(ResourceSearchCondition cond, Pageable pageable) {
+        String keyword = StringUtils.hasText(cond.getKeyword()) ? cond.getKeyword().trim() : null;
+        Page<Resource> page = resourceRepository.search(
+                cond.getType(), cond.getStatus(), cond.getMinCapacity(), keyword, pageable);
+        return PageResponse.of(page, ResourceResponse::from);
     }
 
     // 자원 상세 (비활성이면 404)
