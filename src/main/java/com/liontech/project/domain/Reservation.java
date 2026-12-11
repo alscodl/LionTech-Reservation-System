@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "reservations", indexes = {
         @Index(name = "idx_reservation_resource_time", columnList = "resource_id, start_at"),
-        @Index(name = "idx_reservation_momber_time", columnList = "member_id, start_at")
+        @Index(name = "idx_reservation_member_time", columnList = "member_id, start_at")
 })
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
