@@ -18,7 +18,7 @@ public class AdminResourceController {
 
     private final ResourceService resourceService;
 
-    // 등록 -> 200
+    // 등록 -> 201
     @PostMapping
     public ResponseEntity<ResourceResponse> create(@Valid @RequestBody ResourceRequest req){
         return ResponseEntity.status(HttpStatus.CREATED).body(resourceService.create(req));
@@ -40,7 +40,7 @@ public class AdminResourceController {
 
     // 비활성화 -> 204 (본문 없음)
     @DeleteMapping("/{id}")
-    public ResponseEntity<ResourceResponse> deactivate(@Valid @RequestBody Long id){
+    public ResponseEntity<ResourceResponse> deactivate(@PathVariable Long id){
         resourceService.deactivate(id);
         return ResponseEntity.noContent().build();
     }
