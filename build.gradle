@@ -42,3 +42,9 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// bootJar(실행용)만 만들고 plain jar는 만들지 않음
+// → Dockerfile의 *.jar가 jar 하나만 가리키게 해서 COPY 오류를 막는다
+tasks.named('jar') {
+	enabled = false
+}
