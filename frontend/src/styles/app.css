@@ -1,0 +1,347 @@
+/* =========================================================
+ * LionTech 공유자원 예약 — 스타일
+ *
+ * 디자인 콘셉트: "사옥 로비의 층별 안내판"
+ *   - 자원 목록을 엘리베이터 옆 안내판처럼 보여 준다 (왼쪽에 진한 층 번호 타일)
+ *   - 회사 상징색은 사자 갈기의 오렌지. 버튼·로고 등 "행동"과 "브랜드"에만 쓴다
+ *   - 나머지는 차분한 네이비·회색으로 두어 오렌지와 상태 색이 눈에 띄게 한다
+ * ========================================================= */
+
+/* ---------- 디자인 토큰: 색·글꼴·간격을 한곳에서 관리 ---------- */
+:root {
+  --ink: #1C2533;          /* 안내판 네이비: 상단 바, 층 타일, 본문 글자 */
+  --ink-2: #2E3B50;        /* 네이비 보조 (hover 등) */
+  --paper: #F1F3F6;        /* 페이지 바탕 (차가운 회색) */
+  --surface: #FFFFFF;      /* 목록·표·팝업 바탕 */
+  --line: #DCE1E8;         /* 구분선 */
+  --muted: #5A6577;        /* 보조 글자 */
+
+  --lion: #F2711C;         /* 브랜드 오렌지: 주요 버튼, 로고 */
+  --lion-deep: #C8560B;    /* 오렌지 hover */
+  --lion-soft: #FDEBDD;    /* 오렌지 옅은 배경 */
+
+  /* 상태 색: 글자색 / 배경색 한 쌍씩 (대비 4.5:1 이상) */
+  --ok: #17704A;   --ok-bg: #E2F3EA;     /* 사용 가능, 예약 확정 */
+  --warn: #8A5A00; --warn-bg: #FFF1CC;   /* 점검 중, 승인 대기 */
+  --bad: #B42318;  --bad-bg: #FCE6E3;    /* 사용 불가, 반려, 노쇼 */
+  --done: #4A5567; --done-bg: #E7EAEF;   /* 취소, 반납 완료 */
+
+  --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  --r-sm: 6px;     /* 입력칸·작은 버튼 */
+  --r-md: 10px;    /* 목록 묶음·팝업 */
+  --shadow: 0 1px 2px rgba(28, 37, 51, .06), 0 8px 24px rgba(28, 37, 51, .08);
+}
+
+/* ---------- 기본 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;   /* 시간·숫자 폭을 같게 → 표에서 줄이 맞는다 */
+}
+h1, h2, h3, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+
+/* 키보드로 이동할 때만 보이는 포커스 테두리 (마우스 클릭엔 안 보임) */
+:focus-visible { outline: 3px solid var(--lion); outline-offset: 2px; }
+
+/* hidden 속성은 클래스의 display(grid 등)보다 항상 우선 → JS에서 el.hidden = true로 확실히 숨김 */
+[hidden] { display: none !important; }
+
+.muted { color: var(--muted); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- 버튼 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 16px;
+  border: 1px solid transparent; border-radius: var(--r-sm);
+  font-weight: 600; font-size: 14px; text-decoration: none;   /* <a>로 만든 버튼도 밑줄 없이 */
+  cursor: pointer; white-space: nowrap;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn--primary { background: var(--lion); color: #fff; }
+.btn--primary:hover:not(:disabled) { background: var(--lion-deep); }
+.btn--ink { background: var(--ink); color: #fff; }
+.btn--ink:hover:not(:disabled) { background: var(--ink-2); }
+.btn--ghost { background: var(--surface); border-color: var(--line); }
+.btn--ghost:hover:not(:disabled) { border-color: var(--ink); }
+.btn--danger { background: var(--surface); border-color: #F0C5C0; color: var(--bad); }
+.btn--danger:hover:not(:disabled) { background: var(--bad-bg); }
+.btn--sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.btn--block { width: 100%; height: 44px; font-size: 15px; }
+
+/* ---------- 입력칸 ---------- */
+.field { display: grid; gap: 6px; }
+.field__label { font-size: 13px; font-weight: 600; }
+.field__hint { font-size: 12.5px; color: var(--muted); }
+.input, .select, .textarea {
+  width: 100%; min-width: 0; height: 40px; padding: 0 12px;   /* min-width: 0 → 날짜 입력칸이 칸 밖으로 밀려나지 않게 */
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+}
+.textarea { height: auto; min-height: 88px; padding: 10px 12px; resize: vertical; }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--lion); box-shadow: 0 0 0 3px var(--lion-soft); }
+
+/* 버튼 묶음형 선택 (전체 / 회의실 / 공용 장비) */
+.segmented {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: #E4E8EE; border-radius: 8px;
+}
+.segmented button {
+  height: 32px; padding: 0 14px; border: 0; border-radius: 6px;
+  background: transparent; font-weight: 600; font-size: 13.5px; color: var(--muted); cursor: pointer;
+}
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(28,37,51,.12); }
+
+/* ---------- 상태 배지 ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 10px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; white-space: nowrap;
+}
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill--available, .pill--approved   { color: var(--ok);   background: var(--ok-bg); }
+.pill--maintenance, .pill--pending  { color: var(--warn); background: var(--warn-bg); }
+.pill--unavailable, .pill--rejected, .pill--no_show { color: var(--bad); background: var(--bad-bg); }
+.pill--canceled, .pill--completed   { color: var(--done); background: var(--done-bg); }
+
+/* =========================================================
+ * 로그인 화면: 왼쪽 안내판, 오른쪽 입력 폼
+ * ========================================================= */
+.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.auth__brand {
+  background: var(--ink); color: #fff;
+  padding: 56px 64px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+}
+.auth__headline { font-size: clamp(32px, 4.2vw, 52px); font-weight: 800; line-height: 1.18; letter-spacing: -0.02em; }
+.auth__lead { margin-top: 16px; color: #B9C2D0; max-width: 30em; }
+
+/* 로비 안내판 일러스트: 실제 시드 자원의 층 구성을 그대로 보여 준다 */
+.directory {
+  border: 1px solid #3A4860; border-radius: var(--r-md);
+  max-width: 420px; overflow: hidden;
+}
+.directory__row { display: grid; grid-template-columns: 64px 1fr; border-top: 1px solid #3A4860; }
+.directory__row:first-child { border-top: 0; }
+.directory__floor { background: var(--lion); color: #fff; font-weight: 800; font-size: 20px; display: grid; place-items: center; padding: 12px 0; }
+.directory__name { padding: 12px 16px; color: #E3E8EF; font-size: 14px; display: flex; align-items: center; }
+
+.auth__panel { display: grid; place-items: center; padding: 48px 24px; }
+.auth__card { width: 100%; max-width: 380px; }
+.auth__card h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+.auth__card form { display: grid; gap: 16px; margin-top: 24px; }
+.auth__switch { margin-top: 20px; font-size: 14px; color: var(--muted); }
+.auth__switch button { border: 0; background: none; padding: 0; color: var(--lion-deep); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+.demo-accounts { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.demo-accounts p { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.demo-accounts__list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* =========================================================
+ * 서비스 화면 공통: 상단 바 + 본문
+ * ========================================================= */
+.topbar { background: var(--ink); color: #fff; }
+.topbar__inner {
+  max-width: 1120px; margin: 0 auto; padding: 0 24px;
+  height: 64px; display: flex; align-items: center; gap: 32px;
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand__mark {
+  width: 32px; height: 32px; border-radius: 7px;
+  background: var(--lion); color: #fff;
+  display: grid; place-items: center; font-weight: 800; font-size: 14px; letter-spacing: -0.02em;
+}
+.brand__name { font-weight: 800; font-size: 17px; letter-spacing: -0.01em; }
+.brand__sub { font-weight: 500; color: #B9C2D0; font-size: 14px; }
+
+.nav { display: flex; gap: 4px; height: 100%; }
+.nav a {
+  display: flex; align-items: center; padding: 0 14px;
+  text-decoration: none; color: #B9C2D0; font-weight: 600; font-size: 15px;
+  border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.nav a:hover { color: #fff; }
+.nav a[aria-current="page"] { color: #fff; border-bottom-color: var(--lion); }
+
+.who { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.who__role { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 4px; background: var(--ink-2); color: #DCE3EC; }
+.who__role--admin { background: var(--lion); color: #fff; }
+.who .btn { height: 32px; background: transparent; border-color: #45536B; color: #DCE3EC; }
+.who .btn:hover { border-color: #fff; color: #fff; }
+
+.page { max-width: 1120px; margin: 0 auto; padding: 32px 24px 80px; }
+.page__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.page__title { font-size: 26px; font-weight: 800; letter-spacing: -0.015em; }
+.page__desc { color: var(--muted); margin-top: 4px; }
+
+/* 관리자 하위 탭 */
+.subnav { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+.subnav a {
+  height: 36px; padding: 0 14px; display: inline-flex; align-items: center;
+  border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 14px;
+  color: var(--muted); background: transparent; border: 1px solid var(--line);
+}
+.subnav a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* 검색·필터 줄 */
+.filters {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+  padding: 16px; margin-bottom: 16px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+}
+.filters .field { min-width: 150px; }
+.filters .field--grow { flex: 1 1 220px; }
+.filters .field--narrow { min-width: 110px; width: 120px; }
+
+.result-count { font-size: 14px; color: var(--muted); margin: 4px 2px 10px; }
+
+/* =========================================================
+ * 자원 목록 = 층별 안내판 (이 화면의 핵심 요소)
+ * ========================================================= */
+.dir-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.dir-row {
+  display: grid; grid-template-columns: 76px minmax(0, 1fr) auto auto;
+  align-items: stretch; border-top: 1px solid var(--line);
+}
+.dir-row:first-child { border-top: 0; }
+.dir-row__floor {
+  background: var(--ink); color: #fff;
+  display: grid; place-items: center; align-content: center; gap: 2px;
+  font-weight: 800; font-size: 24px; letter-spacing: -0.02em; line-height: 1;
+}
+.dir-row__floor small { font-size: 11px; font-weight: 600; color: #9AA6B8; letter-spacing: 0; }
+.dir-row--off .dir-row__floor { background: #5B6677; }   /* 예약 불가 자원은 타일을 흐리게 */
+.dir-row__main { padding: 16px 20px; min-width: 0; }
+.dir-row__name { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dir-row__type { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.dir-row__meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 13.5px; color: var(--muted); }
+.dir-row__meta span { white-space: nowrap; }
+.dir-row__desc { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+.dir-row__status { display: flex; align-items: center; padding: 0 12px; }
+.dir-row__action { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; padding: 12px 20px 12px 8px; min-width: 132px; }
+.dir-row__note { font-size: 12px; color: var(--muted); text-align: right; max-width: 180px; }
+
+/* =========================================================
+ * 예약 목록 (내 예약 / 관리자)
+ * ========================================================= */
+.rsv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rsv {
+  display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 18px; align-items: center;
+  padding: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+}
+/* 왼쪽 날짜 블록: 달력 한 장처럼 */
+.rsv__date { text-align: center; border-right: 1px solid var(--line); padding-right: 16px; }
+.rsv__day { font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.rsv__month { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.rsv__title { font-weight: 700; font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rsv__time { margin-top: 2px; font-size: 14px; }
+.rsv__purpose { margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.rsv__reason {
+  margin-top: 8px; padding: 8px 12px; border-radius: var(--r-sm);
+  background: var(--bad-bg); color: var(--bad); font-size: 13.5px;
+}
+.rsv__side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.rsv__actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* 관리자 요약 수치 */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat { padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.stat__label { font-size: 13.5px; color: var(--muted); }
+.stat__value { font-size: 26px; font-weight: 800; margin-top: 2px; }
+.stat--alert .stat__value { color: var(--lion-deep); }
+
+/* 표 (자원 관리) */
+.table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 12px 16px; background: #F7F8FA; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.table .select { height: 34px; width: auto; min-width: 120px; }
+.table__actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* 빈 화면 / 불러오는 중 */
+.empty {
+  padding: 48px 24px; text-align: center; color: var(--muted);
+  background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r-md);
+}
+.empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+.loading { padding: 40px; text-align: center; color: var(--muted); }
+
+/* 페이지 이동 */
+.pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; font-size: 14px; }
+
+/* =========================================================
+ * 팝업 (<dialog>)
+ * ========================================================= */
+.modal {
+  width: min(520px, calc(100vw - 32px)); padding: 0;
+  border: 0; border-radius: var(--r-md); box-shadow: var(--shadow); color: var(--ink);
+}
+.modal::backdrop { background: rgba(28, 37, 51, .45); }
+.modal[open] { animation: modal-in .16s ease-out; }     /* 열릴 때만 살짝 떠오름 (사용자 행동에 대한 반응) */
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px); } }
+.modal__head { padding: 20px 24px 0; }
+.modal__title { font-size: 19px; font-weight: 800; }
+.modal__sub { margin-top: 4px; font-size: 14px; color: var(--muted); }
+.modal__body { padding: 18px 24px; display: grid; gap: 14px; }
+.modal__foot { padding: 0 24px 20px; display: flex; justify-content: flex-end; gap: 8px; }
+.form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.modal form { overflow-x: hidden; }
+
+/* 오류 안내 상자 (서버가 돌려준 message를 그대로 보여 줌) */
+.alert { padding: 10px 12px; border-radius: var(--r-sm); background: var(--bad-bg); color: var(--bad); font-size: 14px; }
+.alert[hidden] { display: none; }
+.notice { padding: 10px 12px; border-radius: var(--r-sm); background: var(--lion-soft); color: #7A3606; font-size: 13.5px; }
+
+/* 선택한 자원 요약 (예약 팝업 위쪽) */
+.picked { display: grid; grid-template-columns: 56px 1fr; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+.picked__floor { background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+.picked__info { padding: 10px 14px; }
+.picked__info strong { display: block; }
+
+/* ---------- 알림 (toast) ---------- */
+.toasts { position: fixed; right: 20px; bottom: 20px; display: grid; gap: 8px; z-index: 50; }
+.toast {
+  max-width: 360px; padding: 12px 16px; border-radius: var(--r-sm);
+  background: var(--ink); color: #fff; font-size: 14px; box-shadow: var(--shadow);
+  border-left: 4px solid var(--ok);
+}
+.toast--error { border-left-color: #F97066; }
+
+/* ---------- 반응형: 태블릿·모바일 ---------- */
+@media (max-width: 900px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth__brand { padding: 40px 28px; }
+  .directory { display: none; }
+  .stats { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .topbar__inner { height: auto; flex-wrap: wrap; padding: 12px 16px; gap: 12px; }
+  .nav { order: 3; width: 100%; height: 40px; }
+  .brand__sub { display: none; }
+  .page { padding: 24px 16px 64px; }
+  .dir-row { grid-template-columns: 64px minmax(0, 1fr); }
+  .dir-row__status { grid-column: 2; padding: 0 20px 4px; }
+  .dir-row__action { grid-column: 2; align-items: flex-start; padding: 4px 20px 16px; }
+  .dir-row__note { text-align: left; }
+  .rsv { grid-template-columns: 56px minmax(0, 1fr); }
+  .rsv__side { grid-column: 1 / -1; align-items: flex-start; }
+  .form-row { grid-template-columns: 1fr; }
+}
+
+/* 움직임 줄이기 설정을 켠 사용자에게는 애니메이션을 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

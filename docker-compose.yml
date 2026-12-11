@@ -1,5 +1,9 @@
-# docker compose up -d --build 한 번으로 app + mysql을 함께 띄운다
+# docker compose up -d --build 한 번으로 web(React+nginx) + app(Spring) + mysql을 함께 띄운다
 # ${...} 값은 같은 폴더의 .env 파일에서 자동으로 읽어 온다
+#
+#   브라우저 ──► web (localhost:3000)  ── 화면 파일
+#                 └── /api/** ──► app (내부 8080) ──► mysql (내부 3306)
+#   Swagger는 app에 직접: localhost:8080/swagger-ui.html
 
 services:
 
@@ -22,7 +26,7 @@ services:
     ports:
       - "3307:3306"    # 내 PC의 3307 → 컨테이너 3306 (로컬 MySQL의 3306과 충돌 방지)
     volumes:
-      - mysql-data:/var/lib/mysql    # 데이터를 named volume에 저장 → 컨테이너를 지워도 데이터 유지
+      - mysql-data:/var/lib/mysql    # named volume → 컨테이너를 지워도 데이터 유지
     networks:
       - reservation-net
     healthcheck:
@@ -33,16 +37,16 @@ services:
       retries: 10
       start_period: 30s
 
-  # ===== Spring Boot 앱 =====
+  # ===== Spring Boot API =====
   app:
-    build: .                         # 같은 폴더의 Dockerfile로 이미지 빌드
+    build: .                         # 루트의 Dockerfile로 이미지 빌드
     container_name: reservation-app
     restart: unless-stopped
     depends_on:
       mysql:
-        condition: service_healthy   # MySQL healthcheck가 성공해야 app 시작 (켜지기만 한 상태로는 부족)
+        condition: service_healthy   # MySQL healthcheck가 성공해야 app 시작
     environment:
-      DB_HOST: mysql                 # 같은 network 안에서는 서비스 이름이 주소가 된다
+      DB_HOST: mysql                 # 같은 network 안에서는 서비스 이름이 주소
       DB_PORT: 3306                  # 컨테이너끼리는 내부 포트로 통신
       DB_NAME: ${DB_NAME}
       DB_USERNAME: ${DB_USERNAME}
@@ -52,11 +56,30 @@ services:
       SEED_USER_PASSWORD: ${SEED_USER_PASSWORD}
       TZ: Asia/Seoul
     ports:
-      - "8080:8080"
+      - "8080:8080"    # Swagger 확인용으로 바깥에도 열어 둔다 (화면은 web을 통해 접근)
+    networks:
+      - reservation-net
+    healthcheck:
+      # API가 요청을 받을 수 있는지 확인 (로그인 없이 열리는 Swagger 문서 주소로 확인)
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/v3/api-docs > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  # ===== React 화면 + nginx =====
+  web:
+    build: ./frontend                # frontend/Dockerfile (Node 빌드 → nginx)
+    container_name: reservation-web
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy   # API가 준비된 뒤 화면을 연다 (첫 접속부터 오류 없이)
+    ports:
+      - "3000:80"      # 브라우저 접속 주소: http://localhost:3000
     networks:
       - reservation-net
 
-# app과 mysql만 쓰는 전용 네트워크 (다른 컨테이너와 분리)
 networks:
   reservation-net:
     driver: bridge

@@ -18,3 +18,6 @@ out
 # 문서 (실행과 무관)
 docs
 *.md
+
+# React는 따로 빌드하므로 Spring 이미지에 보낼 필요 없음
+frontend
