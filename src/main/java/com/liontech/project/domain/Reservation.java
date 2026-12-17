@@ -87,7 +87,7 @@ public class Reservation {
     // 시스템 자동 반려: PENDING, APPROVED -> REJECTED
     public void rejectBySystem(String reason) {
         requireStatus(ReservationStatus.PENDING, ReservationStatus.APPROVED);
-        this.status = ReservationStatus.APPROVED;
+        this.status = ReservationStatus.REJECTED;
         this.rejectReason = reason;
     }
 
