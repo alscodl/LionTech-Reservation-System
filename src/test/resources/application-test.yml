@@ -1,0 +1,20 @@
+# 테스트 전용 설정 (@ActiveProfiles("test"))
+# MySQL·.env 없이도 ./gradlew test 가 돌아가도록 메모리 DB(H2)와 고정값을 쓴다
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop   # 테스트마다 테이블을 새로 만들고 끝나면 지움
+    show-sql: false
+
+seed:
+  admin-password: test-admin-1234
+  user-password: test-user-1234
+
+jwt:
+  secret: test-secret-key-for-unit-tests-only-32bytes!!
+  expiration-ms: 3600000
