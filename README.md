@@ -7,7 +7,7 @@
 ## 1. 프로젝트 정보
 - **개발자**: 이채민
 - **개발 기간**: 2026.12.04 (금) ~ 2026.12.11 (금)
-- **GitHub Repository**: `LIKELION-CLD09/Proj-Part2-LeeChaeMin`
+- **GitHub Repository**: `LIKELION-CLD09/Proj-Part2-LeeChaeMin` (과제 제출본) · `alscodl/LionTech-Reservation-System` (개인 저장소, 제출 이후 보완 포함)
 - **작동 시연 영상**: `(시연 영상 링크 입력 · 2~5분)`
 
 ### 해결한 문제
@@ -91,13 +91,43 @@ docker compose logs -f app
 | 권장 | 조건 필터 · 검색 · 페이징 + Swagger 문서화 | ✅ | 자원(유형·상태·인원·키워드), 예약(상태·자원·기간), 공통 `PageResponse` |
 | 권장 | Multi-stage Dockerfile + Docker Compose 원클릭 실행 | ✅ | app·web 모두 Multi-stage, healthcheck로 mysql → app → web 순차 기동 |
 | 선택 | 테스트/사용 화면 (React + nginx) | ✅ | 로그인, 자원 찾기·예약, 내 예약, 관리자(승인 대기·전체 예약·자원 관리·요약 수치) |
-| 선택 | 동시 요청 경쟁 상태(Lock) 방어 | ✅ | 예약 신청 시 자원 행 `SELECT … FOR UPDATE` |
+| 선택 | 동시 요청 경쟁 상태(Lock) 방어 | ✅ | 예약 신청 시 자원 행 `SELECT … FOR UPDATE`, 하루 건수 검사 전 회원 행도 잠금(보완) |
 
 제외한 범위와 이유는 [회고 문서](./docs/RETROSPECTIVE.md#2-최종-구현-범위와-제외-범위컷오프)에 정리했습니다.
 
 ---
 
-## 5. 설계 및 회고 문서 목록
+## 5. 테스트 실행
+
+MySQL 없이 메모리 DB(H2)로 실행됩니다. (`src/test/resources/application-test.yml`)
+
+```bash
+./gradlew test
+```
+
+| 테스트 | 확인하는 규칙 |
+|---|---|
+| `ReservationTest` | 상태 전이(승인·반려·자동 반려·취소·반납·노쇼), 허용되지 않은 전이는 409 |
+| `ReservationServiceTest` | 과거 시각·4시간 초과 400, 점검 중·시간 중복·하루 3건 409, 타인 예약 취소 403 |
+| `ReservationRepositoryTest` | 시간 겹침 쿼리 경계값 (연속 예약 허용, 취소된 예약 제외) |
+
+---
+
+## 6. 제출 이후 보완 (2026.12.17)
+
+과제 마감 후 개인 저장소로 옮겨 코드를 다시 점검하고 보완했습니다. 자세한 내용은 [회고 문서](./docs/RETROSPECTIVE.md#4-제출-이후-보완-20261217)에 있습니다.
+
+| 구분 | 내용 |
+|---|---|
+| 버그 수정 | 자원 상태 변경 시 자동 반려가 예약 확정(`APPROVED`)으로 처리되던 문제 — 제출본의 수정 커밋에 실제 변경이 빠져 있던 것을 발견해 재수정 |
+| 동시성 | 한 회원이 서로 다른 자원에 동시에 신청하면 하루 3건 제한을 넘을 수 있던 경쟁 조건 → 회원 행 잠금 추가 |
+| 테스트 | 상태 전이·예약 규칙·겹침 쿼리 테스트 추가, H2로 DB 없이 `./gradlew test` 실행 |
+| 설정 | `open-in-view: false`, 운영 프로필(`prod`)에서 SQL 로그 끔, `gradlew` 실행 권한, Dockerfile 오류 은폐(`\|\| true`) 제거 |
+| 정리 | React 전환 후 남은 정적 화면 파일·보안 허용 규칙, 쓰지 않는 조회 메서드 삭제 |
+
+---
+
+## 7. 설계 및 회고 문서 목록
 - [요구사항 정리표 & 정책 정의](./docs/requirements.md)
 - [데이터베이스 ERD](./docs/erd.md)
 - [API 명세서](./docs/api.md) (실행 중에는 Swagger UI에서도 확인 가능)
