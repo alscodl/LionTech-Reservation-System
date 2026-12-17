@@ -64,7 +64,11 @@ public class ReservationService {
             throw new BusinessException(ErrorCode.RESERVATION_TIME_OVERLAP);
         }
 
-        // 5. 같은 날(0시~다음 날 0시) 유효 예약이 이미 3건이면 → 409
+        // 5. 회원 조회 + 잠금 → 같은 날(0시~다음 날 0시) 유효 예약이 이미 3건이면 409
+        //    자원 잠금만으로는 "다른 자원 2곳에 동시 신청"이 둘 다 3건 검사를 통과할 수 있어 회원도 잠근다
+        //    잠금 순서는 항상 자원 → 회원 (순서를 고정해 교착 상태 방지)
+        Member member = memberRepository.findByIdForUpdate(memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         LocalDateTime dayStart = start.toLocalDate().atStartOfDay();
         long todayCount = reservationRepository.countDailyReservations(
                 memberId, ACTIVE_STATUSES, dayStart, dayStart.plusDays(1));
@@ -73,8 +77,6 @@ public class ReservationService {
         }
 
         // 6. 저장 (상태는 Entity가 PENDING으로 설정)
-        Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         Reservation reservation = Reservation.create(member, resource, start, end, req.purpose());
 
         return ReservationResponse.from(reservationRepository.save(reservation));
