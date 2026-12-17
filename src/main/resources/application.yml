@@ -10,8 +10,9 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
   jpa:                    # Java 객체와 DB 테이블을 자동으로 이어주는 도구
+    open-in-view: false   # DB 연결을 트랜잭션(Service) 안에서만 사용. 응답은 Service에서 DTO로 다 만들어 반환
     hibernate:
-      ddl-auto: update    # 개발 중엔 update (테이블 자동 생성/변경)
+      ddl-auto: update    # 개발 중엔 update (테이블 자동 생성/변경). 마이그레이션 도구(Flyway) 도입 시 validate로 변경 예정
     show-sql: true        # JPA가 실행하는 SQL을 콘솔에 출력
     properties:
       hibernate:

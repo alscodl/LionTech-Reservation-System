@@ -10,7 +10,8 @@ WORKDIR /app
 COPY gradlew .
 COPY gradle gradle
 COPY build.gradle settings.gradle ./
-RUN chmod +x gradlew && ./gradlew dependencies --no-daemon > /dev/null 2>&1 || true
+#    실패를 숨기지 않도록 || true 없이 실행 (의존성 다운로드가 실패하면 여기서 바로 멈춤)
+RUN chmod +x gradlew && ./gradlew dependencies --no-daemon -q
 
 # 2) 소스 복사 후 실행용 jar 생성 (테스트는 로컬에서 하므로 -x test로 생략)
 COPY src src

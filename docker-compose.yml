@@ -46,6 +46,7 @@ services:
       mysql:
         condition: service_healthy   # MySQL healthcheck가 성공해야 app 시작
     environment:
+      SPRING_PROFILES_ACTIVE: prod   # application-prod.yml 적용 (SQL 로그 끔)
       DB_HOST: mysql                 # 같은 network 안에서는 서비스 이름이 주소
       DB_PORT: 3306                  # 컨테이너끼리는 내부 포트로 통신
       DB_NAME: ${DB_NAME}
