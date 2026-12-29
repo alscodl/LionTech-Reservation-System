@@ -158,8 +158,3 @@
 - `gradlew` 실행 권한(`100755`) — Mac·Linux에서 clone 후 바로 실행되도록.
 - Dockerfile의 `|| true` 제거 — 의존성 다운로드 실패가 숨겨지지 않게.
 - React 전환 후 남아 있던 `static/` 파일과 해당 보안 허용 규칙, 쓰지 않는 Repository 메서드 삭제.
-
-### 남은 과제
-- Flyway로 스키마 버전 관리 후 `ddl-auto: validate` 전환
-- 실제 동시 요청(멀티 스레드)으로 잠금 동작을 확인하는 통합 테스트
-- 토큰 저장 위치(localStorage) 개선: HttpOnly 쿠키 + Refresh Token
