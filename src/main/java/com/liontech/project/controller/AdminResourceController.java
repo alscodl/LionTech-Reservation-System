@@ -40,7 +40,7 @@ public class AdminResourceController {
 
     // 비활성화 -> 204 (본문 없음)
     @DeleteMapping("/{id}")
-    public ResponseEntity<ResourceResponse> deactivate(@PathVariable Long id){
+    public ResponseEntity<Void> deactivate(@PathVariable Long id){
         resourceService.deactivate(id);
         return ResponseEntity.noContent().build();
     }

@@ -11,13 +11,9 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface ResourceRepository extends JpaRepository<Resource, Long> {
-    // 활성 자원 목록
-    List<Resource> findByActiveTrue();
-
     // 등록 시 관리 번호 중복 검사
     boolean existsBySerialNumber(String serialNumber);
 
